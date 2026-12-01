@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informe de Maquinari · Estudi de Gravació Domèstic</title>
+<style>
+  :root{
+    --bg:#070a0e;
+    --panel:#101821;
+    --panel-2:#0c131b;
+    --line:rgba(255,255,255,.08);
+    --txt:#e7eef7;
+    --muted:#8496a9;
+    --amber:#ffb454;
+    --green:#3ddc97;
+    --blue:#5aa9ff;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+
+  body{
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--txt);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body::before{
+    content:'';
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 620px at 10% 4%, rgba(255,180,84,.14), transparent 62%),
+      radial-gradient(820px 620px at 92% 96%, rgba(90,169,255,.13), transparent 62%),
+      radial-gradient(700px 520px at 55% 45%, rgba(61,220,151,.055), transparent 70%);
+  }
+
+  .deck{position:fixed; inset:0; z-index:1}
+
+  .slide{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; justify-content:center;
+    padding: 6vh 7vw 13vh;
+    opacity:0;
+    transform: translateY(26px) scale(.985);
+    transition: opacity .45s ease, transform .62s cubic-bezier(.2,.85,.2,1);
+    pointer-events:none;
+    overflow-y:auto;
+  }
+  .slide.active{opacity:1; transform:none; pointer-events:auto}
+
+  .eyebrow{
+    display:flex; align-items:center; gap:.75rem;
+    font-size:.74rem; font-weight:700; letter-spacing:.3em;
+    text-transform:uppercase; color:var(--amber);
+    margin-bottom:1.1rem;
+  }
+  .eyebrow::before{
+    content:''; width:36px; height:2px; border-radius:2px;
+    background:linear-gradient(90deg,var(--amber),rgba(255,180,84,0));
+  }
+
+  h1{
+    font-size: clamp(2.1rem, 5.4vw, 4.4rem);
+    line-height:1.02; letter-spacing:-.03em; font-weight:800;
+    margin-bottom:1.2rem;
+  }
+  .grad{
+    background:linear-gradient(100deg,#ffb454 0%, #ffd8a0 45%, #5aa9ff 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  h2{
+    font-size: clamp(1.5rem, 3.1vw, 2.5rem);
+    line-height:1.1; letter-spacing:-.02em; font-weight:750;
+    margin-bottom:1.6rem;
+  }
+
+  .lede{
+    font-size: clamp(.95rem, 1.5vw, 1.18rem);
+    color:var(--muted); max-width:62ch; line-height:1.6;
+    margin-bottom:1.8rem;
+  }
+
+  .chips{display:flex; flex-wrap:wrap; gap:.6rem}
+  .chip{
+    font-size:.82rem; color:var(--muted);
+    padding:.55rem .95rem; border-radius:999px;
+    background:rgba(255,255,255,.045);
+    border:1px solid var(--line);
+    backdrop-filter: blur(6px);
+  }
+  .chip b{color:var(--txt); font-weight:700}
+
+  .wave{
+    position:absolute; left:7vw; right:7vw; bottom:11.5vh;
+    height:76px; display:flex; align-items:center; gap:3px;
+    opacity:.9;
+  }
+  .wave span{
+    flex:1; border-radius:3px;
+    background:linear-gradient(180deg, var(--amber), rgba(255,180,84,.12));
+    transform-origin:center;
+    animation: pulsar 2.1s ease-in-out infinite;
+  }
+  @keyframes pulsar{
+    0%,100%{transform:scaleY(.38)}
+    50%{transform:scaleY(1)}
+  }
+
+  .stats{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:1rem; margin-bottom:1.8rem;
+  }
+  .stat{
+    background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
+    border:1px solid var(--line);
+    border-radius:16px; padding:1.15rem 1.25rem;
+    display:flex; flex-direction:column; gap:.3rem;
+  }
+  .stat-label{
+    font-size:.72rem; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--muted); font-weight:600;
+  }
+  .stat-value{
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    font-weight:800; letter-spacing:-.02em; line-height:1.1;
+  }
+  .stat-value.amber{color:var(--amber)}
+  .stat-value.green{color:var(--green)}
+  .stat-sub{font-size:.78rem; color:var(--muted)}
+
+  .bar-wrap{margin-bottom:1.6rem}
+  .bar-head{
+    display:flex; justify-content:space-between;
+    font-size:.78rem; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--muted); font-weight:600; margin-bottom:.6rem;
+  }
+  .bar-head span:last-child{color:var(--amber)}
+  .bar{
+    position:relative; height:16px; border-radius:999px;
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--line); overflow:hidden;
+  }
+  .bar-fill{
+    height:100%; width:0; border-radius:999px;
+    background:linear-gradient(90deg,#ffb454,#ffd8a0 70%,#3ddc97);
+    transition: width 1.4s cubic-bezier(.2,.85,.2,1) .35s;
+  }
+  .slide.active .bar-fill{width:84.2%}
+
+  .split{display:flex; flex-wrap:wrap; gap:1.6rem; font-size:.86rem; color:var(--muted)}
+  .split-item{display:flex; align-items:center; gap:.55rem}
+  .split-item b{color:var(--txt)}
+  .dot{width:10px; height:10px; border-radius:50%; display:inline-block}
+  .dot.amber{background:var(--amber); box-shadow:0 0 12px rgba(255,180,84,.6)}
+  .dot.blue{background:var(--blue); box-shadow:0 0 12px rgba(90,169,255,.6)}
+
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(238px,1fr));
+    gap:1rem;
+  }
+  .card{
+    position:relative;
+    display:flex; flex-direction:column;
+    background:linear-gradient(165deg, rgba(255,255,255,.055), rgba(255,255,255,.014));
+    border:1px solid var(--line);
+    border-radius:16px; padding:1.05rem 1.1rem;
+    transition: transform .3s ease, border-color .3s ease, background .3s ease;
+    overflow:hidden;
+  }
+  .card::after{
+    content:''; position:absolute; inset:0 auto 0 0; width:2px;
+    background:linear-gradient(180deg,var(--amber),transparent);
+    opacity:0; transition:opacity .3s ease;
+  }
+  .card:hover{transform:translateY(-4px); border-color:rgba(255,180,84,.35)}
+  .card:hover::after{opacity:1}
+
+  .card-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:.65rem; gap:.6rem;
+  }
+  .tag{
+    font-size:.62rem; font-weight:800; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--amber);
+    padding:.24rem .5rem; border-radius:6px;
+    background:rgba(255,180,84,.12);
+    border:1px solid rgba(255,180,84,.25);
+    white-space:nowrap;
+  }
+  .price{
+    font-size:.82rem; font-weight:700; color:var(--txt);
+    white-space:nowrap;
+  }
+  .card h3{
+    font-size: clamp(.98rem, 1.35vw, 1.16rem);
+    font-weight:700; letter-spacing:-.01em; margin-bottom:.5rem;
+  }
+  .role{font-size:.82rem; line-height:1.5; color:var(--muted); margin-bottom:.7rem}
+  .why{
+    font-size:.76rem; line-height:1.5; color:rgba(231,238,247,.72);
+    margin-top:auto; padding-top:.7rem;
+    border-top:1px dashed rgba(255,255,255,.09);
+  }
+
+  .reasons{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:.9rem}
+  .reason{
+    display:flex; gap:1rem; align-items:flex-start;
+    padding:1rem 1.15rem; border-radius:14px;
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--line);
+  }
+  .num{
+    flex:0 0 auto; width:34px; height:34px; border-radius:10px;
+    display:grid; place-items:center;
+    font-weight:800; font-size:.9rem; color:#0a0e13;
+    background:linear-gradient(150deg,#ffb454,#ffd8a0);
+  }
+  .reason h4{font-size:.98rem; font-weight:700; margin-bottom:.3rem}
+  .reason p{font-size:.82rem; line-height:1.55; color:var(--muted)}
+
+  .table-wrap{
+    border:1px solid var(--line); border-radius:16px;
+    background:linear-gradient(165deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
+    overflow:hidden;
+  }
+  table{width:100%; border-collapse:collapse; font-size:clamp(.7rem,1.02vw,.9rem)}
+  th{
+    text-align:left; padding:.7rem .85rem;
+    font-size:.66rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); font-weight:700;
+    border-bottom:1px solid var(--line);
+    background:rgba(255,255,255,.025);
+  }
+  td{padding:.52rem .85rem; border-bottom:1px solid rgba(255,255,255,.045); vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:rgba(255,255,255,.032)}
+  td.price-col, th.price-col{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .comp{font-weight:700; white-space:nowrap}
+  .model{color:var(--txt); opacity:.92}
+  .func{color:var(--muted)}
+  .total-row td{
+    font-weight:800; color:var(--amber);
+    background:rgba(255,180,84,.07);
+    border-top:1px solid rgba(255,180,84,.35);
+    font-size:1.02em;
+  }
+  .note{font-size:.72rem; color:var(--muted); margin-top:.7rem}
+
+  .checks{display:grid; gap:.7rem; margin-bottom:2rem; max-width:70ch}
+  .check{
+    display:flex; gap:.85rem; align-items:center;
+    font-size:.92rem; line-height:1.5;
+    padding:.75rem 1rem; border-radius:12px;
+    background:rgba(61,220,151,.055);
+    border:1px solid rgba(61,220,151,.18);
+  }
+  .check .ok{
+    flex:0 0 auto; width:22px; height:22px; border-radius:50%;
+    display:grid; place-items:center; font-size:.72rem; font-weight:900;
+    background:var(--green); color:#06231a;
+  }
+  .thanks{
+    font-size: clamp(2rem, 5vw, 3.6rem); font-weight:850; letter-spacing:-.03em;
+    line-height:1.05;
+  }
+
+  .hud{
+    position:fixed; left:0; right:0; bottom:0; z-index:5;
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    padding:1.1rem 7vw 1.3rem;
+    pointer-events:none;
+  }
+  .hud > *{pointer-events:auto}
+  .brand{
+    font-size:.68rem; letter-spacing:.26em; text-transform:uppercase;
+    color:rgba(132,150,169,.8); font-weight:700;
+  }
+  .dots{display:flex; gap:.5rem}
+  .dot-btn{
+    width:8px; height:8px; border-radius:50%; border:none; cursor:pointer;
+    background:rgba(255,255,255,.18); transition: all .3s ease; padding:0;
+  }
+  .dot-btn:hover{background:rgba(255,255,255,.4)}
+  .dot-btn.on{background:var(--amber); width:26px; border-radius:999px; box-shadow:0 0 14px rgba(255,180,84,.55)}
+
+  .hud-right{display:flex; align-items:center; gap:.8rem}
+  #counter{
+    font-size:.76rem; color:var(--muted); font-variant-numeric:tabular-nums;
+    letter-spacing:.08em;
+  }
+  .nav-btn{
+    width:34px; height:34px; border-radius:10px; cursor:pointer;
+    display:grid; place-items:center;
+    font-size:1.15rem; line-height:1;
+    color:var(--txt);
+    background:rgba(255,255,255,.055);
+    border:1px solid var(--line);
+    transition: all .25s ease;
+  }
+  .nav-btn:hover{background:rgba(255,180,84,.16); border-color:rgba(255,180,84,.45); color:var(--amber)}
+  .nav-btn:active{transform:scale(.94)}
+
+  .slide.active .card,
+  .slide.active .stat,
+  .slide.active .reason,
+  .slide.active .check,
+  .slide.active .chip{ animation: rise .55s cubic-bezier(.2,.85,.2,1) both }
+
+  .slide.active .card:nth-child(1),.slide.active .stat:nth-child(1),.slide.active .reason:nth-child(1),.slide.active .chip:nth-child(1){animation-delay:.05s}
+  .slide.active .card:nth-child(2),.slide.active .stat:nth-child(2),.slide.active .reason:nth-child(2),.slide.active .chip:nth-child(2){animation-delay:.11s}
+  .slide.active .card:nth-child(3),.slide.active .stat:nth-child(3),.slide.active .reason:nth-child(3),.slide.active .chip:nth-child(3){animation-delay:.17s}
+  .slide.active .card:nth-child(4),.slide.active .reason:nth-child(4){animation-delay:.23s}
+  .slide.active .card:nth-child(5){animation-delay:.29s}
+  .slide.active .card:nth-child(6){animation-delay:.35s}
+
+  @keyframes rise{
+    from{opacity:0; transform:translateY(16px)}
+    to{opacity:1; transform:none}
+  }
+
+  @media (max-width:720px){
+    .slide{padding:5vh 6vw 15vh}
+    .wave{display:none}
+    .brand{display:none}
+    .hud{padding:1rem 6vw 1.1rem}
+    table{font-size:.66rem}
+    td,th{padding:.42rem .5rem}
+  }
+</style>
+</head>
+<body>
+
+<main class="deck" id="deck">
+
+  <!-- ============ 1 · TITLE ============ -->
+  <section class="slide active">
+    <div class="eyebrow">Informe de maquinari</div>
+    <h1>Estudi de<br><span class="grad">Gravació Domèstic</span></h1>
+    <p class="lede">Configuració completa de maquinari per a l'enregistrament, l'edició i la mescla d'àudio a casa: silenciosa, potent i dins del pressupost.</p>
+    <div class="chips">
+      <span class="chip"><b>25.11.2026</b> · Data de consulta de preus</span>
+      <span class="chip"><b>1.179,33 €</b> · Suma exacta dels components</span>
+      <span class="chip"><b>1.400 €</b> · Límit pressupostari</span>
+    </div>
+    <div class="wave" id="wave" aria-hidden="true"></div>
+  </section>
+
+  <!-- ============ 2 · PRESSUPOST ============ -->
+  <section class="slide">
+    <div class="eyebrow">01 · Pressupost</div>
+    <h2>Dins del límit, amb marge de sobres</h2>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-label">Cost total calculat</span>
+        <span class="stat-value amber">1.179,33 €</span>
+        <span class="stat-sub">Suma exacta · l'informe indica 1.179 €</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Límit pressupostari</span>
+        <span class="stat-value">1.400 €</span>
+        <span class="stat-sub">Màxim establert</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Marge disponible</span>
+        <span class="stat-value green">220,67 €</span>
+        <span class="stat-sub">Sobre el límit de 1.400 €</span>
+      </div>
+    </div>
+
+    <div class="bar-wrap">
+      <div class="bar-head"><span>Ocupació del pressupost</span><span>84,2 %</span></div>
+      <div class="bar"><div class="bar-fill"></div></div>
+    </div>
+
+    <div class="split">
+      <div class="split-item"><span class="dot amber"></span> Nucli del sistema · 6 components <b>889,33 €</b></div>
+      <div class="split-item"><span class="dot blue"></span> Perifèrics i equip de so · 5 components <b>290,00 €</b></div>
+    </div>
+  </section>
+
+  <!-- ============ 3 · NUCLI ============ -->
+  <section class="slide">
+    <div class="eyebrow">02 · Nucli del sistema</div>
+    <h2>La base: potència, silenci i rapidesa</h2>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-head"><span class="tag">CPU</span><span class="price">169,90 €</span></div>
+        <h3>Intel Core 5 225</h3>
+        <p class="role">Executar el DAW i gestionar múltiples pistes i efectes.</p>
+        <p class="why">10 nuclis i 16 fils · TDP moderat de 50 W que facilita una refrigeració silenciosa.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="tag">Placa base</span><span class="price">192,95 €</span></div>
+        <h3>GIGABYTE B860</h3>
+        <p class="role">Connectar tots els components i oferir connectivitat.</p>
+        <p class="why">Plataforma DDR5 amb prou ports i estabilitat per a un equip de treball d'àudio.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="tag">Memòria RAM</span><span class="price">209,00 €</span></div>
+        <h3>JAZER DDR4 · 32 GB</h3>
+        <p class="role">Carregar mostres i projectes grans sense swap.</p>
+        <p class="why">32 GB és el mínim exigit; DDR4 és més assequible que DDR5 i suficient per a àudio.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="tag">Emmagatzematge</span><span class="price">156,27 €</span></div>
+        <h3>Samsung 990 · 1 TB NVMe</h3>
+        <p class="role">SO, DAW i projectes actius amb càrrega ràpida.</p>
+        <p class="why">SSD NVMe d'1 TB (requisit obligatori) amb altes velocitats de lectura i escriptura.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="tag">Caixa</span><span class="price">76,26 €</span></div>
+        <h3>be quiet! Pure Base 501</h3>
+        <p class="role">Allotjar els components i aïllar acústicament el soroll.</p>
+        <p class="why">Disseny orientat al silenci: imprescindible en una sala d'enregistrament domèstica.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="tag">Font d'alimentació</span><span class="price">84,95 €</span></div>
+        <h3>CORSAIR RM850e</h3>
+        <p class="role">Energia estable i silenciosa.</p>
+        <p class="why">Certificació 80+ Gold i funcionament molt silenciós fins i tot sota càrrega.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 4 · PERIFÈRICS ============ -->
+  <section class="slide">
+    <div class="eyebrow">03 · Perifèrics i captura de so</div>
+    <h2>La cadena d'enregistrament i escolta</h2>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-head"><span class="tag">Monitor</span><span class="price">79,00 €</span></div>
+        <h3>24" IPS Full HD</h3>
+        <p class="role">Visualitzar el DAW amb claredat.</p>
+        <p class="why">24" IPS Full HD: suficient per a edició d'àudio i amb un preu competitiu.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="tag">Teclat + ratolí</span><span class="price">16,00 €</span></div>
+        <h3>Logitech MK270</h3>
+        <p class="role">Interacció amb el sistema i el programari.</p>
+        <p class="why">Conjunt inalàmbric fiable i econòmic; allibera cables a l'escriptori.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="tag">Disc extern</span><span class="price">92,00 €</span></div>
+        <h3>Seagate Portable Drive 1 TB</h3>
+        <p class="role">Còpies de seguretat dels projectes acabats.</p>
+        <p class="why">USB 3.0 i 1 TB suficient per a backups; compleix el requisit d'emmagatzematge extern.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="tag">Micròfon USB</span><span class="price">63,00 €</span></div>
+        <h3>TONOR Q9</h3>
+        <p class="role">Captar veu i instruments amb qualitat professional.</p>
+        <p class="why">Condensador amb patró cardioide, suport i filtre antipop; ideal per a veu i podcasts.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="tag">Auriculars</span><span class="price">40,00 €</span></div>
+        <h3>OneOdio Pro50</h3>
+        <p class="role">Monitoritzar el so durant enregistrament i mescla.</p>
+        <p class="why">Auriculars tancats d'estudi amb bona resposta de freqüències i preu molt ajustat.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 5 · ARGUMENTACIÓ ============ -->
+  <section class="slide">
+    <div class="eyebrow">04 · Argumentació per a la defensa</div>
+    <h2>Per què aquesta configuració</h2>
+
+    <div class="reasons">
+      <div class="reason">
+        <div class="num">1</div>
+        <div>
+          <h4>Silenci absolut</h4>
+          <p>CPU de només 50 W de TDP, caixa be quiet! amb aïllament acústic i font 80+ Gold. Un estudi domèstic ha de ser inaudible durant l'enregistrament.</p>
+        </div>
+      </div>
+
+      <div class="reason">
+        <div class="num">2</div>
+        <div>
+          <h4>Potència real per al DAW</h4>
+          <p>10 nuclis i 16 fils per gestionar múltiples pistes i efectes en temps real, amb 32 GB de RAM per carregar mostres i projectes grans sense swap.</p>
+        </div>
+      </div>
+
+      <div class="reason">
+        <div class="num">3</div>
+        <div>
+          <h4>Emmagatzematge en dos nivells</h4>
+          <p>SSD NVMe Samsung 990 d'1 TB per al sistema, el DAW i els projectes actius; disc extern Seagate d'1 TB per a les còpies de seguretat.</p>
+        </div>
+      </div>
+
+      <div class="reason">
+        <div class="num">4</div>
+        <div>
+          <h4>Cadena de captura digna</h4>
+          <p>Micròfon de condensador TONOR Q9 amb patró cardioide, filtre antipop i suport, més auriculars tancats OneOdio Pro50 per monitoritzar sense fugues.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6 · TAULA ============ -->
+  <section class="slide">
+    <div class="eyebrow">05 · Desglossament</div>
+    <h2>Taula de components i preus</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Model</th>
+            <th>Funció</th>
+            <th class="price-col">Preu (IVA inclòs)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="comp">Processador</td>
+            <td class="model">Intel Core 5 225</td>
+            <td class="func">Executar el DAW i gestionar múltiples pistes i efectes</td>
+            <td class="price-col">169,90 €</td>
+          </tr>
+          <tr>
+            <td class="comp">Placa base</td>
+            <td class="model">GIGABYTE B860</td>
+            <td class="func">Connectar components i oferir connectivitat</td>
+            <td class="price-col">192,95 €</td>
+          </tr>
+          <tr>
+            <td class="comp">Memòria RAM</td>
+            <td class="model">JAZER DDR4 32 GB</td>
+            <td class="func">Carregar mostres i projectes grans sense swap</td>
+            <td class="price-col">209,00 €</td>
+          </tr>
+          <tr>
+            <td class="comp">Emmagatzematge</td>
+            <td class="model">Samsung 990 1 TB NVMe</td>
+            <td class="func">SO, DAW i projectes actius amb càrrega ràpida</td>
+            <td class="price-col">156,27 €</td>
+          </tr>
+          <tr>
+            <td class="comp">Caixa (torre)</td>
+            <td class="model">be quiet! Pure Base 501</td>
+            <td class="func">Allotjar components i aïllar acústicament el soroll</td>
+            <td class="price-col">76,26 €</td>
+          </tr>
+          <tr>
+            <td class="comp">Font d'alimentació</td>
+            <td class="model">CORSAIR RM850e 80+ Gold</td>
+            <td class="func">Energia estable i silenciosa</td>
+            <td class="price-col">84,95 €</td>
+          </tr>
+          <tr>
+            <td class="comp">Monitor</td>
+            <td class="model">24" IPS Full HD</td>
+            <td class="func">Visualitzar el DAW amb claredat</td>
+            <td class="price-col">79,00 €</td>
+          </tr>
+          <tr>
+            <td class="comp">Teclat + ratolí</td>
+            <td class="model">Logitech MK270 (inalàmbric)</td>
+            <td class="func">Interacció amb el sistema i el programari</td>
+            <td class="price-col">16,00 €</td>
+          </tr>
+          <tr>
+            <td class="comp">Disc dur extern</td>
+            <td class="model">Seagate Portable 1 TB USB 3.0</td>
+            <td class="func">Còpies de seguretat dels projectes acabats</td>
+            <td class="price-col">92,00 €</td>
+          </tr>
+          <tr>
+            <td class="comp">Micròfon USB</td>
+            <td class="model">TONOR Q9 (condensador, amb suport)</td>
+            <td class="func">Captar veu i instruments amb qualitat professional</td>
+            <td class="price-col">63,00 €</td>
+          </tr>
+          <tr>
+            <td class="comp">Auriculars</td>
+            <td class="model">OneOdio Pro50</td>
+            <td class="func">Monitoritzar el so durant enregistrament i mescla</td>
+            <td class="price-col">40,00 €</td>
+          </tr>
+          <tr class="total-row">
+            <td>TOTAL (suma exacta)</td>
+            <td>11 components</td>
+            <td>Límit: 1.400,00 € · l'informe indica 1.179 €</td>
+            <td class="price-col">1.179,33 €</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      Els preus individuals coincideixen amb el document. La suma exacta és 1.179,33 €;
+      l'informe original arrodoneix el total a 1.179 € (diferència de 0,33 €).
+    </p>
+  </section>
+
+  <!-- ============ 7 · CONCLUSIÓ ============ -->
+  <section class="slide">
+    <div class="eyebrow">06 · Conclusió</div>
+    <h2>Requisits coberts, pressupost respectat</h2>
+
+    <div class="checks">
+      <div class="check"><span class="ok">✓</span> Pressupost respectat: <b>1.179,33 €</b> sobre un límit de 1.400 €.</div>
+      <div class="check"><span class="ok">✓</span> Requisits obligatoris coberts: <b>32 GB de RAM</b>, <b>SSD NVMe d'1 TB</b> i emmagatzematge extern.</div>
+      <div class="check"><span class="ok">✓</span> Equip <b>silenciós i estable</b>, apte per a l'enregistrament domèstic.</div>
+      <div class="check"><span class="ok">✓</span> Marge de <b>220,67 €</b> per a programari (DAW), accessoris o millores futures.</div>
+    </div>
+
+    <div class="thanks">
+      <span class="grad">Gràcies.</span><br>Torn de preguntes.
+    </div>
+  </section>
+
+</main>
+
+<div class="hud">
+  <span class="brand">◈ Estudi de Gravació · 2026</span>
+  <div class="dots" id="dots"></div>
+  <div class="hud-right">
+    <span id="counter">1 / 7</span>
+    <button class="nav-btn" id="prev" aria-label="Anterior">‹</button>
+    <button class="nav-btn" id="next" aria-label="Següent">›</button>
+  </div>
+</div>
+
+<script>
+  (function buildWave(){
+    const wave = document.getElementById('wave');
+    if(!wave) return;
+    const N = 72;
+    for(let i = 0; i < N; i++){
+      const bar = document.createElement('span');
+      const a = Math.abs(Math.sin(i * 0.33)) * 0.68 + Math.abs(Math.sin(i * 0.11)) * 0.32;
+      bar.style.height = (10 + a * 58) + 'px';
+      bar.style.animationDelay = (i * 0.035).toFixed(3) + 's';
+      bar.style.opacity = (0.32 + a * 0.68).toFixed(2);
+      wave.appendChild(bar);
+    }
+  })();
+
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsWrap = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  let current = 0;
+
+  slides.forEach((_, n) => {
+    const b = document.createElement('button');
+    b.className = 'dot-btn';
+    b.setAttribute('aria-label', 'Diapositiva ' + (n + 1));
+    b.addEventListener('click', () => go(n));
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function go(n){
+    current = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === current));
+    dots.forEach((d, k) => d.classList.toggle('on', k === current));
+    counter.textContent = (current + 1) + ' / ' + slides.length;
+  }
+
+  document.getElementById('prev').addEventListener('click', () => go(current - 1));
+  document.getElementById('next').addEventListener('click', () => go(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); go(current + 1); }
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); go(current - 1); }
+    else if(e.key === 'Home'){ e.preventDefault(); go(0); }
+    else if(e.key === 'End'){ e.preventDefault(); go(slides.length - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.changedTouches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if(Math.abs(dx) > 60) go(current + (dx < 0 ? 1 : -1));
+  }, {passive:true});
+
+  go(0);
+</script>
+</body>
+</html>
